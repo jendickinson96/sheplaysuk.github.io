@@ -1,0 +1,36 @@
+
+name: Sync Clubs from Google Sheets
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  sync-clubs:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Generate clubs JSON
+        run: python scripts/sync_clubs.py
+
+      - name: Validate generated JSON
+        run: python -m json.tool data/football/clubs.json > /dev/null
+
+      - name: Review changes
+        run: git diff --stat
+
+      - name: Upload generated JSON
+        uses: actions/upload-artifact@v4
+        with:
+          name: generated-clubs-json
+          path: data/football/clubs.json
