@@ -1,4 +1,3 @@
-
 import csv
 import io
 import json
@@ -140,6 +139,27 @@ def fetch_clubs():
 
 def main():
     clubs = fetch_clubs()
+
+        # Protect against accidental mass deletion
+    if OUTPUT_FILE.exists():
+        existing_clubs = json.loads(
+            OUTPUT_FILE.read_text(encoding="utf-8")
+        )
+
+        existing_ids = {club["id"] for club in existing_clubs}
+        new_ids = {club["id"] for club in clubs}
+        removed_ids = existing_ids - new_ids
+
+        if existing_ids:
+            removal_percentage = len(removed_ids) / len(existing_ids)
+
+            if removal_percentage > 0.10:
+                raise ValueError(
+                    f"Safety check failed: "
+                    f"{len(removed_ids)} existing clubs would be removed "
+                    f"({removal_percentage:.1%}). "
+                    f"Existing database preserved."
+                )
 
     # Write to a temporary file first
     temporary_file = OUTPUT_FILE.with_suffix(".tmp")
