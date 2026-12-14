@@ -1,11 +1,16 @@
-
 name: Sync Clubs from Google Sheets
 
 on:
   workflow_dispatch:
+  schedule:
+    - cron: '17 * * * *'
 
 permissions:
-  contents: read
+  contents: write
+
+concurrency:
+  group: sync-clubs
+  cancel-in-progress: false
 
 jobs:
   sync-clubs:
@@ -26,11 +31,16 @@ jobs:
       - name: Validate generated JSON
         run: python -m json.tool data/football/clubs.json > /dev/null
 
-      - name: Review changes
-        run: git diff --stat
+      - name: Commit and push changes
+        run: |
+          git config user.name "ShePlaysUK Bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
 
-      - name: Upload generated JSON
-        uses: actions/upload-artifact@v4
-        with:
-          name: generated-clubs-json
-          path: data/football/clubs.json
+          git add data/football/clubs.json
+
+          if git diff --cached --quiet; then
+            echo "No changes detected."
+          else
+            git commit -m "Automatically update club database"
+            git push
+          fi
