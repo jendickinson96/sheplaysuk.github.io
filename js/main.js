@@ -9,7 +9,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const searchForm = document.getElementById('searchForm');
   const searchInput = document.getElementById('search');
   const sortSelect = document.getElementById('sortBy');
-  const filterBtn = document.getElementById('clubSearchBtn'); // matches your HTML
+  const filterBtn = document.getElementById('filterSearchBtn');
 
   const panel = document.getElementById('clubPanel');
   const panelBody = document.getElementById('panelBody');
