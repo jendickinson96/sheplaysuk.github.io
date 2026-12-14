@@ -75,7 +75,12 @@ def fetch_clubs():
         if not any(clean(v) for v in row.values()):
             continue
 
-        club_id = int(row["id"])
+        id_value = float(row["id"])
+        
+        if not id_value.is_integer() or id_value < 1:
+            raise ValueError(f"Invalid club ID: {row['id']}")
+        
+        club_id = int(id_value)
 
         if club_id in used_ids:
             raise ValueError(f"Duplicate club ID: {club_id}")
